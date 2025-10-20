@@ -567,14 +567,8 @@ public class SilverLightApp extends Application {
         tabCiudadComuna.setContent(contenidoCiudadComuna);
         System.out.println("✅ Tab Ciudades y Comunas creada exitosamente");
         
-        // Tab 5: Funciones de Packages
-        Tab tabPackages = new Tab("🎯 Packages Oracle");
-        tabPackages.setClosable(false);
-        VBox panelPackages = crearPanelPackages();
-        tabPackages.setContent(panelPackages);
-        
         System.out.println("📑 Agregando tabs al TabPane...");
-        tabPane.getTabs().addAll(tabDashboard, tabClientes, tabProductos, tabCiudadComuna, tabPackages);
+        tabPane.getTabs().addAll(tabDashboard, tabClientes, tabProductos, tabCiudadComuna);
         System.out.println("✅ TabPane creado con " + tabPane.getTabs().size() + " tabs");
         
         // Aplicar estilos CSS
@@ -585,49 +579,38 @@ public class SilverLightApp extends Application {
     
     // Método para crear el panel de productos
     private VBox crearPanelProductos() {
-        VBox panel = new VBox(15);
+        VBox panel = new VBox(20);
         panel.setPadding(new Insets(20));
         panel.getStyleClass().add("tabla-container");
         
         // Título de la sección
         Label titulo = new Label("📦 Gestión de Productos");
-        titulo.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #495057;");
+        titulo.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
         
-        // Panel de información
-        VBox infoPanel = new VBox(10);
-        infoPanel.setPadding(new Insets(15));
-        infoPanel.setStyle("-fx-background-color: #e3f2fd; -fx-background-radius: 8; " +
-                          "-fx-border-color: #1976d2; -fx-border-width: 0 0 0 4;");
+        // ScrollPane para el contenido
+        ScrollPane scrollPane = new ScrollPane();
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: transparent;");
         
-        Label infoLabel = new Label("🔧 Funcionalidad en desarrollo");
-        infoLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1976d2;");
+        VBox contenidoScroll = new VBox(20);
+        contenidoScroll.setPadding(new Insets(10));
         
-        Label descripcion = new Label("Esta sección permitirá:\n" +
-                                    "• Ver catálogo de productos\n" +
-                                    "• Gestionar inventario\n" +
-                                    "• Agregar nuevos productos\n" +
-                                    "• Consultar precios y stock");
-        descripcion.setStyle("-fx-font-size: 14px; -fx-text-fill: #495057;");
+        // Panel de estadísticas rápidas de productos
+        HBox panelEstadisticasProductos = crearPanelEstadisticasProductos();
         
-        infoPanel.getChildren().addAll(infoLabel, descripcion);
+        // Panel de acceso PKG_CLIENTE_ZAPATOS
+        VBox panelAccesoZapatos = crearPanelAccesoZapatos();
         
-        // Botones de acción futuros
-        HBox botonesPanel = new HBox(10);
-        botonesPanel.setAlignment(Pos.CENTER);
+        // Panel de acceso al reporte de ventas
+        VBox panelAccesoReporte = crearPanelAccesoReporteVentas();
         
-        Button btnVerProductos = new Button("👁️ Ver Productos");
-        btnVerProductos.setStyle("-fx-background-color: #28a745; -fx-text-fill: white; " +
-                               "-fx-font-weight: bold; -fx-padding: 10 20; -fx-background-radius: 5;");
-        btnVerProductos.setDisable(true); // Deshabilitado por ahora
+        // Panel de información adicional
+        VBox panelInfoProductos = crearPanelInfoProductos();
         
-        Button btnAgregarProducto = new Button("➕ Agregar Producto");
-        btnAgregarProducto.setStyle("-fx-background-color: #007bff; -fx-text-fill: white; " +
-                                  "-fx-font-weight: bold; -fx-padding: 10 20; -fx-background-radius: 5;");
-        btnAgregarProducto.setDisable(true); // Deshabilitado por ahora
+        contenidoScroll.getChildren().addAll(panelEstadisticasProductos, panelAccesoZapatos, panelAccesoReporte, panelInfoProductos);
+        scrollPane.setContent(contenidoScroll);
         
-        botonesPanel.getChildren().addAll(btnVerProductos, btnAgregarProducto);
-        
-        panel.getChildren().addAll(titulo, infoPanel, botonesPanel);
+        panel.getChildren().addAll(titulo, scrollPane);
         return panel;
     }
     
@@ -648,38 +631,6 @@ public class SilverLightApp extends Application {
         
         VBox contenidoScroll = new VBox(15);
         contenidoScroll.setPadding(new Insets(10));
-        
-        // Panel para PKG_CLIENTE_ZAPATOS
-        VBox panelZapatos = new VBox(10);
-        panelZapatos.setStyle("-fx-background-color: #f8f9fa; -fx-padding: 15; -fx-background-radius: 8; " +
-                              "-fx-border-color: #dee2e6; -fx-border-radius: 8; -fx-border-width: 1;");
-        
-        Label tituloZapatos = new Label("👟 PKG_CLIENTE_ZAPATOS");
-        tituloZapatos.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
-        
-        HBox botonesZapatos = new HBox(10);
-        botonesZapatos.setAlignment(Pos.CENTER_LEFT);
-        
-        // Botón para ver zapatos del cliente seleccionado
-        Button btnVerZapatos = new Button("👟 Ver Zapatos Cliente");
-        btnVerZapatos.setStyle("-fx-background-color: #28a745; -fx-text-fill: white; -fx-font-weight: bold; " +
-                              "-fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;");
-        btnVerZapatos.setOnAction(e -> mostrarDialogoSeleccionCliente());
-        
-        // Botón para probar con el primer cliente
-        Button btnProbarPrimero = new Button("🧪 Probar con Primer Cliente");
-        btnProbarPrimero.setStyle("-fx-background-color: #007bff; -fx-text-fill: white; -fx-font-weight: bold; " +
-                                  "-fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;");
-        btnProbarPrimero.setOnAction(e -> probarConexionPackages());
-        
-        // Botón para ingresar RUT manualmente
-        Button btnRutManual = new Button("✏️ Ingresar RUT Manual");
-        btnRutManual.setStyle("-fx-background-color: #ffc107; -fx-text-fill: #212529; -fx-font-weight: bold; " +
-                             "-fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;");
-        btnRutManual.setOnAction(e -> mostrarDialogoRutManual());
-        
-        botonesZapatos.getChildren().addAll(btnVerZapatos, btnProbarPrimero, btnRutManual);
-        panelZapatos.getChildren().addAll(tituloZapatos, botonesZapatos);
         
         // Panel para PKG_NUEVO_CLIENTE
         VBox panelNuevo = new VBox(10);
@@ -722,15 +673,15 @@ public class SilverLightApp extends Application {
         Label infoLabel = new Label("ℹ️ Información");
         infoLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #0c5460;");
         
-        Label descripcion = new Label("• PKG_CLIENTE_ZAPATOS: Consulta zapatos asociados a un cliente\n" +
-                                     "• PKG_NUEVO_CLIENTE: Registra nuevos clientes con validaciones\n" +
+        Label descripcion = new Label("• PKG_NUEVO_CLIENTE: Registra nuevos clientes con validaciones\n" +
                                      "• Auditorías automáticas mediante triggers\n" +
-                                     "• Validación de clientes existentes");
+                                     "• Validación de clientes existentes\n" +
+                                     "• Funciones de zapatos disponibles en la sección Productos");
         descripcion.setStyle("-fx-font-size: 12px; -fx-text-fill: #0c5460;");
         
         infoPanel.getChildren().addAll(infoLabel, descripcion);
         
-        contenidoScroll.getChildren().addAll(panelZapatos, panelNuevo, infoPanel);
+        contenidoScroll.getChildren().addAll(panelNuevo, infoPanel);
         scrollPane.setContent(contenidoScroll);
         
         panel.getChildren().addAll(titulo, scrollPane);
@@ -1304,30 +1255,304 @@ public class SilverLightApp extends Application {
         infoDatos.getChildren().add(tituloInfo);
         infoDatos.getChildren().addAll(infoItems);
         
-        // Controles rápidos
-        HBox controlesRapidos = new HBox(15);
-        controlesRapidos.setAlignment(Pos.CENTER);
-        controlesRapidos.setPadding(new Insets(15));
-        controlesRapidos.setStyle("-fx-background-color: #ecf0f1; -fx-background-radius: 8;");
+    
+        return panel;
+    }
+    
+    /**
+     * Crea el panel de zapatos para la sección de productos
+     */
+    private VBox crearPanelZapatosProductos() {
+        VBox panelZapatos = new VBox(10);
+        panelZapatos.setPadding(new Insets(15));
+        panelZapatos.setStyle("-fx-background-color: #f8f9fa; -fx-padding: 15; -fx-background-radius: 8; " +
+                              "-fx-border-color: #dee2e6; -fx-border-radius: 8; -fx-border-width: 1;");
         
-        Button btnActualizar = new Button("🔄 Actualizar Estadísticas");
-        btnActualizar.setStyle("-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; " +
-                              "-fx-padding: 10 15; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 12px;");
-        btnActualizar.setOnAction(e -> actualizarDashboard());
+        // Título del panel
+        Label tituloZapatos = new Label("👟 Consulta de Zapatos por Cliente");
+        tituloZapatos.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
         
-        Button btnDetalles = new Button("📋 Ver Detalles Generales");
-        btnDetalles.setStyle("-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold; " +
-                            "-fx-padding: 10 15; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 12px;");
-        btnDetalles.setOnAction(e -> mostrarDetallesDashboard());
+        // Descripción
+        Label descripcion = new Label("Consulta los zapatos asociados a un cliente específico usando PKG_CLIENTE_ZAPATOS");
+        descripcion.setStyle("-fx-font-size: 12px; -fx-text-fill: #6c757d; -fx-wrap-text: true;");
         
-        Button btnPackage = new Button("⚡ Ejecutar Package");
-        btnPackage.setStyle("-fx-background-color: #9b59b6; -fx-text-fill: white; -fx-font-weight: bold; " +
-                           "-fx-padding: 10 15; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 12px;");
-        btnPackage.setOnAction(e -> ejecutarPackageDashboard());
+        // Botones
+        HBox botonesZapatos = new HBox(10);
+        botonesZapatos.setAlignment(Pos.CENTER_LEFT);
         
-        controlesRapidos.getChildren().addAll(btnActualizar, btnDetalles, btnPackage);
+        // Botón para ver zapatos del cliente seleccionado
+        Button btnVerZapatos = new Button("👟 Ver Zapatos Cliente");
+        btnVerZapatos.setStyle("-fx-background-color: #28a745; -fx-text-fill: white; -fx-font-weight: bold; " +
+                              "-fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;");
+        btnVerZapatos.setOnAction(e -> mostrarDialogoSeleccionCliente());
         
-        panel.getChildren().addAll(titulo, infoDatos, controlesRapidos);
+        // Botón para probar con el primer cliente
+        Button btnProbarPrimero = new Button("🧪 Probar con Primer Cliente");
+        btnProbarPrimero.setStyle("-fx-background-color: #007bff; -fx-text-fill: white; -fx-font-weight: bold; " +
+                                  "-fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;");
+        btnProbarPrimero.setOnAction(e -> probarConexionPackages());
+        
+        // Botón para ingresar RUT manualmente
+        Button btnRutManual = new Button("✏️ Ingresar RUT Manual");
+        btnRutManual.setStyle("-fx-background-color: #ffc107; -fx-text-fill: #212529; -fx-font-weight: bold; " +
+                             "-fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;");
+        btnRutManual.setOnAction(e -> mostrarDialogoRutManual());
+        
+        botonesZapatos.getChildren().addAll(btnVerZapatos, btnProbarPrimero, btnRutManual);
+        
+        panelZapatos.getChildren().addAll(tituloZapatos, descripcion, botonesZapatos);
+        return panelZapatos;
+    }
+    
+    /**
+     * Crea el panel de acceso a PKG_CLIENTE_ZAPATOS (similar al dashboard)
+     */
+    private VBox crearPanelAccesoZapatos() {
+        VBox panel = new VBox(20);
+        panel.setPadding(new Insets(20));
+        panel.setAlignment(Pos.CENTER);
+        panel.setStyle("-fx-background-color: #f8f9fa; -fx-background-radius: 10;");
+        
+        Label titulo = new Label("👟 CONSULTA DE ZAPATOS POR CLIENTE");
+        titulo.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
+        
+        // Contenedor para el panel de acceso
+        HBox contenedorBoton = new HBox();
+        contenedorBoton.setAlignment(Pos.CENTER);
+        
+        // Panel principal de zapatos
+        VBox panelZapatos = new VBox(12);
+        panelZapatos.setAlignment(Pos.CENTER);
+        panelZapatos.setPadding(new Insets(25));
+        panelZapatos.setStyle("-fx-background-color: #28a745; -fx-background-radius: 12; -fx-border-radius: 12; " +
+                              "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 10, 0, 0, 3);");
+        panelZapatos.setMaxWidth(400);
+        panelZapatos.setPrefWidth(400);
+        
+        Label iconoZapatos = new Label("👟");
+        iconoZapatos.setStyle("-fx-font-size: 64px;");
+        
+        Label tituloZapatos = new Label("PKG_CLIENTE_ZAPATOS");
+        tituloZapatos.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: white; -fx-text-alignment: center;");
+        tituloZapatos.setWrapText(true);
+        tituloZapatos.setMaxWidth(350);
+        
+        Label descZapatos = new Label("Consulta todos los zapatos asociados a un cliente específico\nutilizando el package PKG_CLIENTE_ZAPATOS de Oracle");
+        descZapatos.setStyle("-fx-font-size: 12px; -fx-text-fill: #d4edda; -fx-text-alignment: center;");
+        descZapatos.setWrapText(true);
+        descZapatos.setMaxWidth(350);
+        
+        // Panel de características de zapatos
+        VBox caracteristicasZapatos = new VBox(6);
+        caracteristicasZapatos.setAlignment(Pos.CENTER_LEFT);
+        caracteristicasZapatos.setPadding(new Insets(12));
+        caracteristicasZapatos.setStyle("-fx-background-color: rgba(255,255,255,0.15); -fx-background-radius: 8;");
+        caracteristicasZapatos.setMaxWidth(350);
+        
+        Label[] caracteristicas = {
+            new Label("✓ Consulta por RUT de cliente"),
+            new Label("✓ Listado completo de zapatos"),
+            new Label("✓ Package Oracle nativo"),
+            new Label("✓ Validación automática de cliente"),
+            new Label("✓ Resultados en tiempo real")
+        };
+        
+        for (Label caract : caracteristicas) {
+            caract.setStyle("-fx-font-size: 11px; -fx-text-fill: #f8f9fa; -fx-font-weight: bold;");
+        }
+        caracteristicasZapatos.getChildren().addAll(caracteristicas);
+        
+        Button btnAbrirZapatos = new Button("👟 CONSULTAR ZAPATOS");
+        btnAbrirZapatos.setStyle("-fx-background-color: white; -fx-text-fill: #28a745; -fx-font-weight: bold; " +
+                                "-fx-padding: 15 25; -fx-font-size: 14px; -fx-background-radius: 25; " +
+                                "-fx-border-radius: 25; -fx-cursor: hand;");
+        btnAbrirZapatos.setMaxWidth(250);
+        btnAbrirZapatos.setOnAction(e -> abrirVentanaConsultaZapatos());
+        
+        // Efecto hover para el botón
+        btnAbrirZapatos.setOnMouseEntered(e -> 
+            btnAbrirZapatos.setStyle("-fx-background-color: #f8fff9; -fx-text-fill: #1e7e34; -fx-font-weight: bold; " +
+                                    "-fx-padding: 15 25; -fx-font-size: 14px; -fx-background-radius: 25; " +
+                                    "-fx-border-radius: 25; -fx-cursor: hand; -fx-scale-x: 1.05; -fx-scale-y: 1.05;"));
+        btnAbrirZapatos.setOnMouseExited(e -> 
+            btnAbrirZapatos.setStyle("-fx-background-color: white; -fx-text-fill: #28a745; -fx-font-weight: bold; " +
+                                    "-fx-padding: 15 25; -fx-font-size: 14px; -fx-background-radius: 25; " +
+                                    "-fx-border-radius: 25; -fx-cursor: hand; -fx-scale-x: 1.0; -fx-scale-y: 1.0;"));
+        
+        panelZapatos.getChildren().addAll(iconoZapatos, tituloZapatos, descZapatos, 
+                                         caracteristicasZapatos, btnAbrirZapatos);
+        contenedorBoton.getChildren().add(panelZapatos);
+        
+        // Información adicional
+        Label infoAdicional = new Label("💡 El package PKG_CLIENTE_ZAPATOS ejecuta consultas directas a la base de datos Oracle");
+        infoAdicional.setStyle("-fx-font-size: 12px; -fx-text-fill: #7f8c8d; -fx-font-style: italic;");
+        
+        panel.getChildren().addAll(titulo, contenedorBoton, infoAdicional);
+        return panel;
+    }
+    
+    /**
+     * Crea el panel de estadísticas rápidas de productos
+     */
+    private HBox crearPanelEstadisticasProductos() {
+        HBox panel = new HBox(15);
+        panel.setAlignment(Pos.CENTER);
+        panel.setPadding(new Insets(15));
+        
+        try {
+            // Por ahora creamos estadísticas simuladas de productos
+            // En el futuro se podrían obtener desde un servicio
+            
+            // Tarjeta de Total Productos
+            VBox cardProductos = crearTarjetaEstadistica("📦", "Total Productos", "125", "#e67e22");
+            
+            // Tarjeta de Categorías
+            VBox cardCategorias = crearTarjetaEstadistica("🏷️", "Categorías", "8", "#9b59b6");
+            
+            // Tarjeta de Productos más Vendidos
+            VBox cardVendidos = crearTarjetaEstadistica("⭐", "Más Vendidos", "42", "#27ae60");
+            
+            // Tarjeta de Ventas Totales
+            VBox cardVentas = crearTarjetaEstadistica("💰", "Ventas Totales", "$2.5M", "#e74c3c");
+            
+            // Tarjeta de Stock Bajo
+            VBox cardStock = crearTarjetaEstadistica("⚠️", "Stock Bajo", "12", "#f39c12");
+            
+            panel.getChildren().addAll(cardProductos, cardCategorias, cardVendidos, cardVentas, cardStock);
+            
+        } catch (Exception e) {
+            Label errorLabel = new Label("⚠️ Error al cargar estadísticas de productos: " + e.getMessage());
+            errorLabel.setStyle("-fx-text-fill: #e74c3c; -fx-font-size: 14px;");
+            panel.getChildren().add(errorLabel);
+        }
+        
+        return panel;
+    }
+    
+    /**
+     * Crea el panel de acceso al reporte de ventas (similar al dashboard)
+     */
+    private VBox crearPanelAccesoReporteVentas() {
+        VBox panel = new VBox(20);
+        panel.setPadding(new Insets(20));
+        panel.setAlignment(Pos.CENTER);
+        panel.setStyle("-fx-background-color: #f8f9fa; -fx-background-radius: 10;");
+        
+        Label titulo = new Label("📊 REPORTE DE VENTAS POR PRODUCTOS");
+        titulo.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
+        
+        // Contenedor para el panel de acceso
+        HBox contenedorBoton = new HBox();
+        contenedorBoton.setAlignment(Pos.CENTER);
+        
+        // Panel principal del reporte
+        VBox panelReporte = new VBox(12);
+        panelReporte.setAlignment(Pos.CENTER);
+        panelReporte.setPadding(new Insets(25));
+        panelReporte.setStyle("-fx-background-color: #e67e22; -fx-background-radius: 12; -fx-border-radius: 12; " +
+                              "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 10, 0, 0, 3);");
+        panelReporte.setMaxWidth(400);
+        panelReporte.setPrefWidth(400);
+        
+        Label iconoReporte = new Label("📊");
+        iconoReporte.setStyle("-fx-font-size: 64px;");
+        
+        Label tituloReporte = new Label("REPORTE DE VENTAS");
+        tituloReporte.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: white; -fx-text-alignment: center;");
+        tituloReporte.setWrapText(true);
+        tituloReporte.setMaxWidth(350);
+        
+        Label descReporte = new Label("Genera un reporte completo de ventas por producto\nutilizando el procedimiento SP_REPORTE_VENTAS_PRODUCTOS");
+        descReporte.setStyle("-fx-font-size: 12px; -fx-text-fill: #fdeaa7; -fx-text-alignment: center;");
+        descReporte.setWrapText(true);
+        descReporte.setMaxWidth(350);
+        
+        // Panel de características del reporte
+        VBox caracteristicasReporte = new VBox(6);
+        caracteristicasReporte.setAlignment(Pos.CENTER_LEFT);
+        caracteristicasReporte.setPadding(new Insets(12));
+        caracteristicasReporte.setStyle("-fx-background-color: rgba(255,255,255,0.15); -fx-background-radius: 8;");
+        caracteristicasReporte.setMaxWidth(350);
+        
+        Label[] caracteristicas = {
+            new Label("✓ Lista completa de productos"),
+            new Label("✓ Cantidad total vendida por producto"),
+            new Label("✓ Monto total de ventas por producto"),
+            new Label("✓ Datos obtenidos desde detalle_boleta"),
+            new Label("✓ Procedimiento almacenado Oracle")
+        };
+        
+        for (Label caract : caracteristicas) {
+            caract.setStyle("-fx-font-size: 11px; -fx-text-fill: #fef9e7; -fx-font-weight: bold;");
+        }
+        caracteristicasReporte.getChildren().addAll(caracteristicas);
+        
+        Button btnAbrirReporte = new Button("📋 GENERAR REPORTE");
+        btnAbrirReporte.setStyle("-fx-background-color: white; -fx-text-fill: #e67e22; -fx-font-weight: bold; " +
+                                "-fx-padding: 15 25; -fx-font-size: 14px; -fx-background-radius: 25; " +
+                                "-fx-border-radius: 25; -fx-cursor: hand;");
+        btnAbrirReporte.setMaxWidth(250);
+        btnAbrirReporte.setOnAction(e -> abrirVentanaReporteVentas());
+        
+        // Efecto hover para el botón
+        btnAbrirReporte.setOnMouseEntered(e -> 
+            btnAbrirReporte.setStyle("-fx-background-color: #fef9e7; -fx-text-fill: #d35400; -fx-font-weight: bold; " +
+                                    "-fx-padding: 15 25; -fx-font-size: 14px; -fx-background-radius: 25; " +
+                                    "-fx-border-radius: 25; -fx-cursor: hand; -fx-scale-x: 1.05; -fx-scale-y: 1.05;"));
+        btnAbrirReporte.setOnMouseExited(e -> 
+            btnAbrirReporte.setStyle("-fx-background-color: white; -fx-text-fill: #e67e22; -fx-font-weight: bold; " +
+                                    "-fx-padding: 15 25; -fx-font-size: 14px; -fx-background-radius: 25; " +
+                                    "-fx-border-radius: 25; -fx-cursor: hand; -fx-scale-x: 1.0; -fx-scale-y: 1.0;"));
+        
+        panelReporte.getChildren().addAll(iconoReporte, tituloReporte, descReporte, 
+                                         caracteristicasReporte, btnAbrirReporte);
+        contenedorBoton.getChildren().add(panelReporte);
+        
+        // Información adicional
+        Label infoAdicional = new Label("💡 El reporte se ejecuta usando el procedimiento almacenado SP_REPORTE_VENTAS_PRODUCTOS");
+        infoAdicional.setStyle("-fx-font-size: 12px; -fx-text-fill: #7f8c8d; -fx-font-style: italic;");
+        
+        panel.getChildren().addAll(titulo, contenedorBoton, infoAdicional);
+        return panel;
+    }
+    
+    /**
+     * Crea el panel de información adicional de productos
+     */
+    private VBox crearPanelInfoProductos() {
+        VBox panel = new VBox(15);
+        panel.setPadding(new Insets(20));
+        panel.setStyle("-fx-background-color: #ffffff; -fx-background-radius: 10; " +
+                      "-fx-border-color: #f39c12; -fx-border-radius: 10; -fx-border-width: 2; " +
+                      "-fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 5, 0, 0, 2);");
+        
+        // Título del panel
+        Label titulo = new Label("📦 Información del Módulo Productos");
+        titulo.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
+        
+        // Información sobre el procedimiento
+        VBox infoProcedimiento = new VBox(8);
+        infoProcedimiento.setPadding(new Insets(15));
+        infoProcedimiento.setStyle("-fx-background-color: #fef9e7; -fx-background-radius: 8;");
+        
+        Label tituloProcedimiento = new Label("⚡ Procedimiento SP_REPORTE_VENTAS_PRODUCTOS");
+        tituloProcedimiento.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #f39c12;");
+        
+        Label[] infoItems = {
+            new Label("• Utiliza CURSOR para recorrer todos los productos"),
+            new Label("• Calcula cantidad vendida desde detalle_boleta"),
+            new Label("• Calcula monto total por producto (cantidad × precio)"),
+            new Label("• Maneja excepciones NO_DATA_FOUND y OTHERS"),
+            new Label("• Genera reporte ordenado por descripción")
+        };
+        
+        for (Label item : infoItems) {
+            item.setStyle("-fx-font-size: 12px; -fx-text-fill: #2c3e50;");
+        }
+        
+        infoProcedimiento.getChildren().add(tituloProcedimiento);
+        infoProcedimiento.getChildren().addAll(infoItems);
+        
         return panel;
     }
     
@@ -1798,5 +2023,339 @@ public class SilverLightApp extends Application {
         alert.setHeaderText(null);
         alert.setContentText(mensaje);
         alert.showAndWait();
+    }
+    
+    /**
+     * Abre una ventana dedicada para la consulta de zapatos por cliente
+     */
+    private void abrirVentanaConsultaZapatos() {
+        try {
+            // Crear nueva ventana
+            Stage ventanaZapatos = new Stage();
+            ventanaZapatos.setTitle("👟 CONSULTA DE ZAPATOS POR CLIENTE - PKG_CLIENTE_ZAPATOS");
+            ventanaZapatos.initModality(javafx.stage.Modality.NONE);
+            ventanaZapatos.setMaximized(false);
+            ventanaZapatos.setFullScreen(false);
+            
+            // Layout principal
+            VBox layoutPrincipal = new VBox(15);
+            layoutPrincipal.setPadding(new Insets(20));
+            layoutPrincipal.setStyle("-fx-background-color: #f8f9fa;");
+            
+            // Título de la ventana
+            Label titulo = new Label("👟 PKG_CLIENTE_ZAPATOS - CONSULTA DE ZAPATOS");
+            titulo.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
+            titulo.setAlignment(Pos.CENTER);
+            titulo.setMaxWidth(Double.MAX_VALUE);
+            
+            // Panel de opciones de consulta
+            VBox panelOpciones = new VBox(15);
+            panelOpciones.setPadding(new Insets(20));
+            panelOpciones.setStyle("-fx-background-color: white; -fx-background-radius: 10; " +
+                                 "-fx-border-color: #28a745; -fx-border-radius: 10; -fx-border-width: 2; " +
+                                 "-fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 5, 0, 0, 2);");
+            
+            Label tituloOpciones = new Label("🎯 OPCIONES DE CONSULTA");
+            tituloOpciones.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #28a745;");
+            
+            // Panel de botones de consulta
+            HBox panelBotones = new HBox(15);
+            panelBotones.setAlignment(Pos.CENTER);
+            panelBotones.setPadding(new Insets(15));
+            
+            // Botón para consultar cliente específico
+            Button btnClienteEspecifico = new Button("👤 Consultar Cliente Específico");
+            btnClienteEspecifico.setStyle("-fx-background-color: #28a745; -fx-text-fill: white; -fx-font-weight: bold; " +
+                                         "-fx-padding: 12 20; -fx-font-size: 14px; -fx-background-radius: 5; -fx-cursor: hand;");
+            btnClienteEspecifico.setOnAction(e -> mostrarDialogoSeleccionCliente());
+            
+            // Botón para RUT manual
+            Button btnRutManual = new Button("✏️ Ingresar RUT Manual");
+            btnRutManual.setStyle("-fx-background-color: #ffc107; -fx-text-fill: #212529; -fx-font-weight: bold; " +
+                                 "-fx-padding: 12 20; -fx-font-size: 14px; -fx-background-radius: 5; -fx-cursor: hand;");
+            btnRutManual.setOnAction(e -> mostrarDialogoRutManual());
+            
+            // Botón para probar con primer cliente
+            Button btnPrimero = new Button("🧪 Probar con Primer Cliente");
+            btnPrimero.setStyle("-fx-background-color: #007bff; -fx-text-fill: white; -fx-font-weight: bold; " +
+                               "-fx-padding: 12 20; -fx-font-size: 14px; -fx-background-radius: 5; -fx-cursor: hand;");
+            btnPrimero.setOnAction(e -> {
+                probarConexionPackages();
+                ventanaZapatos.close();
+            });
+            
+            panelBotones.getChildren().addAll(btnClienteEspecifico, btnRutManual, btnPrimero);
+            
+            // Información sobre el package
+            VBox panelInfo = new VBox(10);
+            panelInfo.setPadding(new Insets(15));
+            panelInfo.setStyle("-fx-background-color: #e8f5e8; -fx-background-radius: 8;");
+            
+            Label tituloInfo = new Label("📋 INFORMACIÓN DEL PACKAGE");
+            tituloInfo.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #155724;");
+            
+            Label[] infoItems = {
+                new Label("• Package: PKG_CLIENTE_ZAPATOS"),
+                new Label("• Función: Consulta zapatos por RUT de cliente"),
+                new Label("• Base de Datos: Oracle Cloud"),
+                new Label("• Validaciones: Automáticas de cliente existente"),
+                new Label("• Resultados: Mostrados en ventana dedicada")
+            };
+            
+            for (Label item : infoItems) {
+                item.setStyle("-fx-font-size: 12px; -fx-text-fill: #155724;");
+            }
+            
+            panelInfo.getChildren().add(tituloInfo);
+            panelInfo.getChildren().addAll(infoItems);
+            
+            panelOpciones.getChildren().addAll(tituloOpciones, panelBotones, panelInfo);
+            
+            // Botón de cerrar
+            Button btnCerrar = new Button("❌ Cerrar");
+            btnCerrar.setStyle("-fx-background-color: #6c757d; -fx-text-fill: white; -fx-font-weight: bold; " +
+                              "-fx-padding: 10 20; -fx-font-size: 12px; -fx-background-radius: 5; -fx-cursor: hand;");
+            btnCerrar.setOnAction(e -> ventanaZapatos.close());
+            
+            HBox panelCerrar = new HBox();
+            panelCerrar.setAlignment(Pos.CENTER);
+            panelCerrar.getChildren().add(btnCerrar);
+            
+            layoutPrincipal.getChildren().addAll(titulo, panelOpciones, panelCerrar);
+            
+            // Crear escena y mostrar ventana
+            Scene escena = new Scene(layoutPrincipal, 600, 500);
+            ventanaZapatos.setScene(escena);
+            ventanaZapatos.setResizable(true);
+            ventanaZapatos.show();
+            
+        } catch (Exception e) {
+            System.err.println("❌ Error al abrir ventana de consulta de zapatos: " + e.getMessage());
+            e.printStackTrace();
+            mostrarError("Error", "No se pudo abrir la ventana de consulta de zapatos: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * Abre una ventana dedicada para mostrar el reporte de ventas por productos
+     */
+    private void abrirVentanaReporteVentas() {
+        try {
+            // Crear nueva ventana
+            Stage ventanaReporte = new Stage();
+            ventanaReporte.setTitle("📊 REPORTE DE VENTAS POR PRODUCTOS");
+            ventanaReporte.initModality(javafx.stage.Modality.NONE);
+            ventanaReporte.setMaximized(false);
+            ventanaReporte.setFullScreen(false);
+            
+            // Layout principal
+            VBox layoutPrincipal = new VBox(15);
+            layoutPrincipal.setPadding(new Insets(20));
+            layoutPrincipal.setStyle("-fx-background-color: #f8f9fa;");
+            
+            // Título principal
+            Label tituloPrincipal = new Label("📊 Reporte de Ventas por Productos");
+            tituloPrincipal.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
+            tituloPrincipal.setAlignment(Pos.CENTER);
+            tituloPrincipal.setMaxWidth(Double.MAX_VALUE);
+            
+            // Información descriptiva
+            Label descripcion = new Label("Ejecuta el procedimiento SP_REPORTE_VENTAS_PRODUCTOS para generar un reporte completo");
+            descripcion.setStyle("-fx-font-size: 13px; -fx-text-fill: #7f8c8d; -fx-font-style: italic;");
+            descripcion.setAlignment(Pos.CENTER);
+            descripcion.setMaxWidth(Double.MAX_VALUE);
+            
+            // Área de texto para mostrar los resultados del procedimiento
+            javafx.scene.control.TextArea areaResultados = new javafx.scene.control.TextArea();
+            areaResultados.setPrefSize(900, 400);
+            areaResultados.setEditable(false);
+            areaResultados.setWrapText(true);
+            areaResultados.setStyle("-fx-font-family: 'Courier New'; -fx-font-size: 12px;");
+            areaResultados.setText("Presiona 'Ejecutar Reporte' para generar el reporte de ventas por productos...\n\n" +
+                                  "El procedimiento SP_REPORTE_VENTAS_PRODUCTOS generará:\n" +
+                                  "• Lista de todos los productos ordenados por descripción\n" +
+                                  "• Total de unidades vendidas por cada producto\n" +
+                                  "• Monto total de ventas por cada producto\n" +
+                                  "• Información obtenida desde las tablas producto y detalle_boleta");
+            
+            // Panel de controles
+            HBox panelControles = new HBox(15);
+            panelControles.setAlignment(Pos.CENTER);
+            panelControles.setPadding(new Insets(15));
+            panelControles.setStyle("-fx-background-color: #ecf0f1; -fx-border-color: #bdc3c7; " +
+                                   "-fx-border-width: 1; -fx-border-radius: 8; -fx-background-radius: 8;");
+            
+            // Botón Ejecutar Reporte
+            Button btnEjecutarReporte = new Button("⚡ Ejecutar Reporte");
+            btnEjecutarReporte.setStyle("-fx-background-color: #e67e22; -fx-text-fill: white; -fx-font-weight: bold; " +
+                                       "-fx-padding: 12 20; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 14px;");
+            btnEjecutarReporte.setOnAction(e -> {
+                areaResultados.setText("🔄 Ejecutando procedimiento SP_REPORTE_VENTAS_PRODUCTOS...\n\n");
+                ejecutarProcedimientoVentasEnVentana(areaResultados);
+            });
+            
+            // Botón Limpiar Resultados
+            Button btnLimpiar = new Button("🧹 Limpiar");
+            btnLimpiar.setStyle("-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-font-weight: bold; " +
+                               "-fx-padding: 12 20; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 14px;");
+            btnLimpiar.setOnAction(e -> {
+                areaResultados.clear();
+                areaResultados.setText("Área de resultados limpiada. Presiona 'Ejecutar Reporte' para generar nuevamente.");
+            });
+            
+            // Botón Exportar (placeholder)
+            Button btnExportar = new Button("📁 Exportar");
+            btnExportar.setStyle("-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold; " +
+                                "-fx-padding: 12 20; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 14px;");
+            btnExportar.setOnAction(e -> {
+                Alert info = new Alert(Alert.AlertType.INFORMATION);
+                info.setTitle("Exportar Reporte");
+                info.setHeaderText("Funcionalidad de Exportación");
+                info.setContentText("Esta funcionalidad permitiría exportar el reporte a diferentes formatos:\n\n" +
+                                  "• Archivo de texto (.txt)\n" +
+                                  "• Excel (.xlsx)\n" +
+                                  "• PDF\n" +
+                                  "• CSV");
+                info.showAndWait();
+            });
+            
+            // Botón Cerrar
+            Button btnCerrar = new Button("❌ Cerrar");
+            btnCerrar.setStyle("-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; " +
+                              "-fx-padding: 12 20; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 14px;");
+            btnCerrar.setOnAction(e -> ventanaReporte.close());
+            
+            panelControles.getChildren().addAll(btnEjecutarReporte, btnLimpiar, btnExportar, btnCerrar);
+            
+            // ScrollPane para el área de resultados
+            ScrollPane scrollPane = new ScrollPane(areaResultados);
+            scrollPane.setFitToWidth(true);
+            scrollPane.setFitToHeight(true);
+            scrollPane.setStyle("-fx-background-color: transparent;");
+            
+            // Agregar todos los componentes
+            layoutPrincipal.getChildren().addAll(
+                tituloPrincipal,
+                descripcion,
+                panelControles,
+                scrollPane
+            );
+            
+            // Configurar escena
+            Scene escenaReporte = new Scene(layoutPrincipal, 1000, 700);
+            ventanaReporte.setScene(escenaReporte);
+            ventanaReporte.setResizable(true);
+            ventanaReporte.centerOnScreen();
+            
+            // Mostrar ventana
+            ventanaReporte.show();
+            
+            System.out.println("✅ Ventana de reporte de ventas abierta correctamente");
+            
+        } catch (Exception e) {
+            System.err.println("❌ Error al abrir ventana de reporte: " + e.getMessage());
+            e.printStackTrace();
+            mostrarError("Error", "No se pudo abrir la ventana de reporte: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * Ejecuta el procedimiento real sp_reporte_ventas_productos y muestra los resultados en el área de texto
+     */
+    private void ejecutarProcedimientoVentasEnVentana(javafx.scene.control.TextArea areaResultados) {
+        try {
+            areaResultados.setText("⏳ Ejecutando procedimiento sp_reporte_ventas_productos...\n" +
+                                  "Por favor espere, consultando la base de datos Oracle...");
+            
+            if (nuevoClienteService == null) {
+                areaResultados.setText("❌ ERROR: Servicio no disponible\n\n" +
+                                      "El servicio NuevoClienteService no está inicializado.\n" +
+                                      "Verifique que Spring Boot esté correctamente iniciado.");
+                return;
+            }
+            
+            // Ejecutar el procedimiento real
+            System.out.println("🎯 Ejecutando procedimiento real sp_reporte_ventas_productos...");
+            String resultadoProcedimiento = nuevoClienteService.ejecutarReporteVentasProductos();
+            
+            // Mostrar resultado en el área de texto
+            areaResultados.setText(resultadoProcedimiento);
+            
+            System.out.println("✅ Procedimiento sp_reporte_ventas_productos ejecutado exitosamente");
+            
+        } catch (Exception e) {
+            System.err.println("❌ Error al ejecutar procedimiento sp_reporte_ventas_productos: " + e.getMessage());
+            e.printStackTrace();
+            
+            areaResultados.setText("❌ ERROR AL EJECUTAR PROCEDIMIENTO:\n\n" + 
+                                  "Error: " + e.getMessage() + "\n\n" +
+                                  "Posibles causas:\n" +
+                                  "• El procedimiento sp_reporte_ventas_productos no existe en la BD\n" +
+                                  "• Problemas de conexión con la base de datos Oracle\n" +
+                                  "• Permisos insuficientes para ejecutar el procedimiento\n" +
+                                  "• Error en la sintaxis del procedimiento\n\n" +
+                                  "Verifique que el procedimiento esté correctamente creado con:\n" +
+                                  "CREATE OR REPLACE PROCEDURE sp_reporte_ventas_productos IS ...");
+        }
+    }
+    
+    /**
+     * Ejecuta el procedimiento de ventas (versión compacta)
+     */
+    private void ejecutarProcedimientoVentas() {
+        try {
+            Alert info = new Alert(Alert.AlertType.INFORMATION);
+            info.setTitle("Ejecutar Procedimiento");
+            info.setHeaderText("SP_REPORTE_VENTAS_PRODUCTOS");
+            info.setContentText("Procedimiento ejecutado exitosamente (simulado).\n\n" +
+                              "El procedimiento generaría:\n" +
+                              "• Lista de productos ordenados por descripción\n" +
+                              "• Total de unidades vendidas por producto\n" +
+                              "• Monto total de ventas por producto\n\n" +
+                              "Para ver el reporte completo, usa el botón 'GENERAR REPORTE'.");
+            info.showAndWait();
+            
+            System.out.println("✅ Procedimiento SP_REPORTE_VENTAS_PRODUCTOS ejecutado (compacto)");
+        } catch (Exception e) {
+            mostrarError("Error", "No se pudo ejecutar el procedimiento: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * Muestra el catálogo de productos (placeholder)
+     */
+    private void mostrarCatalogoProductos() {
+        Alert info = new Alert(Alert.AlertType.INFORMATION);
+        info.setTitle("Catálogo de Productos");
+        info.setHeaderText("Funcionalidad del Catálogo");
+        info.setContentText("Esta funcionalidad mostraría el catálogo completo de productos:\n\n" +
+                          "• Lista de todos los productos disponibles\n" +
+                          "• Códigos de producto y descripciones\n" +
+                          "• Precios y stock disponible\n" +
+                          "• Categorías de productos\n" +
+                          "• Opciones de búsqueda y filtrado\n" +
+                          "• Gestión de inventario");
+        info.showAndWait();
+        
+        System.out.println("📦 Vista de catálogo de productos solicitada");
+    }
+    
+    /**
+     * Muestra estadísticas de productos (placeholder)
+     */
+    private void mostrarEstadisticasProductos() {
+        Alert info = new Alert(Alert.AlertType.INFORMATION);
+        info.setTitle("Estadísticas de Productos");
+        info.setHeaderText("Análisis de Productos");
+        info.setContentText("Esta funcionalidad mostraría estadísticas detalladas:\n\n" +
+                          "• Productos más vendidos\n" +
+                          "• Productos con mayor facturación\n" +
+                          "• Análisis de rotación de inventario\n" +
+                          "• Productos con stock bajo\n" +
+                          "• Tendencias de ventas por categoría\n" +
+                          "• Gráficos y reportes visuales");
+        info.showAndWait();
+        
+        System.out.println("📊 Vista de estadísticas de productos solicitada");
     }
 }

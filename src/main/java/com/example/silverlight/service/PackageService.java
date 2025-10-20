@@ -9,6 +9,8 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.core.simple.SimpleJdbcCall;
 import org.springframework.stereotype.Service;
 
+import com.example.silverlight.repository.ClienteRepository;
+
 import java.util.Map;
 import java.util.List;
 import java.sql.Types;
@@ -21,6 +23,9 @@ public class PackageService {
 
     @Autowired
     private NamedParameterJdbcTemplate namedParameterJdbcTemplate;
+    
+    @Autowired
+    private ClienteRepository clienteRepository;
 
     /**
      * Invoca el procedimiento mostrar_zapatos_cliente del package PKG_CLIENTE_ZAPATOS
@@ -265,5 +270,111 @@ public class PackageService {
         Map<String, Object> parameters = Map.of("p_rut", rutCliente);
         
         return ejecutarSqlNativo(sql, parameters);
+    }
+    
+    /**
+     * Invoca el package PKG_NUEVO_CLIENTE para insertar un nuevo cliente
+     * @param rutCliente RUT del cliente
+     * @param nombre Nombre del cliente
+     * @param direccion Dirección del cliente
+     * @param codComuna Código de comuna
+     * @param telefono Teléfono del cliente
+     * @param email Email del cliente
+     * @param estado Estado del cliente (A/B)
+     * @param credito Crédito inicial
+     * @param saldo Saldo inicial
+     * @return Resultado del package
+     */
+    public Map<String, Object> invocarNuevoCliente(String rutCliente, String nombre, String direccion, 
+                                                 Integer codComuna, Long telefono, String email, String estado, 
+                                                 Long credito, Long saldo) {
+        try {
+            Map<String, Object> resultado = new java.util.HashMap<>();
+            
+            System.out.println("🔄 Ejecutando PKG_NUEVO_CLIENTE REAL para RUT: " + rutCliente);
+            
+            // Usar la función del package para verificar si el cliente existe
+            Integer clientesExistentes = clienteRepository.verificarClienteExiste(rutCliente);
+            
+            if (clientesExistentes != null && clientesExistentes > 0) {
+                resultado.put("exitoso", false);
+                resultado.put("mensaje", "El Cliente ya existe!!");
+                resultado.put("metodo", "PKG_NUEVO_CLIENTE.fn_cliente_existe");
+                resultado.put("rut_cliente", rutCliente);
+                return resultado;
+            }
+            
+            // Ejecutar el procedimiento del package para registrar el cliente
+            try {
+                System.out.println("🔄 Llamando a PKG_NUEVO_CLIENTE.registrar_cliente...");
+                clienteRepository.invocarRegistrarCliente(
+                    rutCliente, nombre, direccion, codComuna, telefono, estado, email, credito, saldo
+                );
+                
+                // Si llegamos aquí, el cliente se registró exitosamente
+                resultado.put("exitoso", true);
+                resultado.put("mensaje", "Cliente registrado correctamente: " + nombre);
+                resultado.put("rut_cliente", rutCliente);
+                resultado.put("nombre", nombre);
+                resultado.put("cod_comuna", codComuna);
+                resultado.put("metodo", "PKG_NUEVO_CLIENTE.registrar_cliente");
+                
+                System.out.println("✅ Cliente registrado exitosamente con PKG_NUEVO_CLIENTE: " + rutCliente);
+                
+            } catch (Exception e) {
+                // El package lanzó una excepción (probablemente cliente_existente o error de inserción)
+                String mensajeError = e.getMessage();
+                System.err.println("❌ Excepción en PKG_NUEVO_CLIENTE: " + mensajeError);
+                
+                // Capturar el error específico "Illegal Capacity: -1"
+                if (mensajeError != null && mensajeError.contains("Illegal Capacity: -1")) {
+                    System.err.println("🔍 Error específico detectado: Illegal Capacity: -1");
+                    System.err.println("🔧 Este error puede ser interno de Oracle/Hibernate pero el cliente podría haberse creado");
+                    
+                    // Verificar si el cliente se creó a pesar del error
+                    try {
+                        Thread.sleep(100); // Pequeño delay para dar tiempo al commit
+                        Integer verificacion = clienteRepository.verificarClienteExiste(rutCliente);
+                        if (verificacion != null && verificacion > 0) {
+                            System.out.println("✅ Cliente se creó exitosamente a pesar del error Illegal Capacity");
+                            resultado.put("exitoso", true);
+                            resultado.put("mensaje", "Cliente registrado correctamente (con warning interno): " + nombre);
+                            resultado.put("rut_cliente", rutCliente);
+                            resultado.put("nombre", nombre);
+                            resultado.put("cod_comuna", codComuna);
+                            resultado.put("metodo", "PKG_NUEVO_CLIENTE - Con warning capacity");
+                            resultado.put("warning", "Error interno 'Illegal Capacity' pero cliente creado exitosamente");
+                            return resultado;
+                        }
+                    } catch (Exception ex) {
+                        System.err.println("❌ Error al verificar cliente después de Illegal Capacity: " + ex.getMessage());
+                    }
+                }
+                
+                if (mensajeError != null && mensajeError.contains("El Cliente ya existe")) {
+                    resultado.put("exitoso", false);
+                    resultado.put("mensaje", "El Cliente ya existe!!");
+                    resultado.put("metodo", "PKG_NUEVO_CLIENTE - Exception cliente_existente");
+                } else {
+                    resultado.put("exitoso", false);
+                    resultado.put("mensaje", "Error al registrar cliente: " + mensajeError);
+                    resultado.put("metodo", "PKG_NUEVO_CLIENTE - Exception");
+                }
+                resultado.put("error_detalle", e.getClass().getSimpleName());
+            }
+            
+            return resultado;
+            
+        } catch (Exception e) {
+            System.err.println("❌ Error en PKG_NUEVO_CLIENTE: " + e.getMessage());
+            
+            Map<String, Object> resultadoError = new java.util.HashMap<>();
+            resultadoError.put("exitoso", false);
+            resultadoError.put("mensaje", "Error al ejecutar PKG_NUEVO_CLIENTE: " + e.getMessage());
+            resultadoError.put("metodo", "PKG_NUEVO_CLIENTE - Excepción");
+            resultadoError.put("error_detalle", e.getClass().getSimpleName());
+            
+            return resultadoError;
+        }
     }
 }
